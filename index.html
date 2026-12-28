@@ -1,59 +1,61 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="dark">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
-    <!-- Primary Meta -->
-    <title>Robert Thomas — Creative Developer & Security Researcher</title>
-    <meta name="description" content="Portfolio of Robert Thomas Kariankal — Cybersecurity researcher, ethical hacker, and creative developer. B.Tech CSE (Cybersecurity) at SJCET Palai, Kerala, India." />
+    <title>Robert Thomas, developer and cybersecurity student</title>
+    <meta name="description" content="Robert Thomas is a final-year computer science (cyber security) student in Kerala who builds web apps and the encryption underneath them." />
     <meta name="author" content="Robert Thomas Kariankal" />
-    <meta name="keywords" content="cybersecurity, ethical hacker, penetration testing, quantum computing, portfolio, SJCET, Kerala, Robert Thomas, creative developer" />
     <meta name="robots" content="index, follow" />
-    <link rel="canonical" href="https://robertthomas.dev/" />
+    <link rel="canonical" href="https://robertthomas-gamma.vercel.app/" />
 
-    <!-- Open Graph -->
     <meta property="og:type" content="website" />
-    <meta property="og:site_name" content="Robert Thomas — Portfolio" />
-    <meta property="og:title" content="Robert Thomas — Creative Developer & Security Researcher" />
-    <meta property="og:description" content="Cybersecurity researcher, ethical hacker, and creative developer from Kerala, India." />
-    <meta property="og:url" content="https://robertthomas.dev/" />
-    <meta property="og:image" content="https://robertthomas.dev/og-preview.jpg" />
+    <meta property="og:site_name" content="Robert Thomas" />
+    <meta property="og:title" content="Robert Thomas, developer and cybersecurity student" />
+    <meta property="og:description" content="Robert Thomas is a final-year computer science (cyber security) student in Kerala who builds web apps and the encryption underneath them." />
+    <meta property="og:url" content="https://robertthomas-gamma.vercel.app/" />
+    <meta property="og:image" content="https://robertthomas-gamma.vercel.app/og-preview.jpg" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-
-    <!-- Twitter / X Card -->
+    <meta property="og:image:alt" content="Robert Thomas, drawn from short strokes at four angles" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Robert Thomas — Creative Developer & Security Researcher" />
-    <meta name="twitter:description" content="Cybersecurity researcher, ethical hacker, and creative developer from Kerala, India." />
-    <meta name="twitter:image" content="https://robertthomas.dev/og-preview.jpg" />
 
-    <!-- Theme colour for browser chrome -->
-    <meta name="theme-color" content="#0a0a0a" />
+    <meta name="theme-color" content="#062f26" />
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' fill='%23062f26'/%3E%3Cg stroke-width='5'%3E%3Cpath stroke='%236fe8b7' d='M20 5v30M5 20h30'/%3E%3Cpath stroke='%23ff86ba' d='M9.5 9.5l21 21M30.5 9.5l-21 21'/%3E%3C/g%3E%3C/svg%3E" />
 
-    <!-- R Monogram Favicon -->
-    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%230a0a0a'/%3E%3Ctext x='50' y='72' text-anchor='middle' font-family='system-ui' font-weight='800' font-size='64' fill='%23c8ff00'%3ER%3C/text%3E%3C/svg%3E" />
+    <!-- Set the saved theme before anything is drawn, so the page never flashes the wrong colours -->
+    <script>
+      try {
+        var t = localStorage.getItem("vite-ui-theme") || "dark";
+        if (t === "system") t = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+        document.documentElement.className = t;
+      } catch (e) {}
+    </script>
 
-    <!-- Structured Data (JSON-LD) -->
     <script type="application/ld+json">
-    {
-      "@context": "https://schema.org",
-      "@type": "Person",
-      "name": "Robert Thomas Kariankal",
-      "url": "https://robertthomas.dev",
-      "jobTitle": "Cybersecurity Researcher & Creative Developer",
-      "alumniOf": "St Joseph's College of Engineering and Technology, Palai",
-      "knowsAbout": ["Cybersecurity", "Ethical Hacking", "Penetration Testing", "Quantum Cryptography", "Network Security", "Web Development"],
-      "sameAs": [
-        "https://github.com/RobertThomasKariankal",
-        "https://www.linkedin.com/in/robertthomaskariankal/"
-      ]
-    }
+      {
+        "@context": "https://schema.org",
+        "@type": "Person",
+        "name": "Robert Thomas Kariankal",
+        "url": "https://robertthomas-gamma.vercel.app/",
+        "jobTitle": "Computer science student and developer",
+        "affiliation": "St. Joseph's College of Engineering and Technology, Palai",
+        "knowsAbout": ["Web development", "Cybersecurity", "Post-quantum cryptography", "Quantum key distribution"],
+        "sameAs": [
+          "https://github.com/RobertThomasKariankal",
+          "https://www.linkedin.com/in/robertthomaskariankal/"
+        ]
+      }
     </script>
   </head>
 
   <body>
     <div id="root"></div>
+    <noscript>
+      Robert Thomas, developer and cybersecurity student in Kerala. This page needs JavaScript. You can reach me at
+      robertthomaskariankal@gmail.com or github.com/RobertThomasKariankal.
+    </noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

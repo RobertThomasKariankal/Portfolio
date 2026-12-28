@@ -1,141 +1,160 @@
-import { useRef } from "react";
-import gsap from "gsap";
-import { useGSAP } from "@gsap/react";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { Github, Linkedin, Mail, ArrowRight } from "lucide-react";
-// @ts-ignore
-import Splitting from "splitting";
+import { type FormEvent, useEffect, useRef, useState } from "react";
+import { useTheme } from "next-themes";
+import { cv, email, formEndpoint, github, linkedin } from "@/content";
+import { prefersStill } from "@/lib/motion";
+import { type Cell, StrokeField } from "@/lib/strokes";
+import StretchText from "./StretchText";
 
-gsap.registerPlugin(ScrollTrigger);
+/** A loose grid of strokes. The angle drifts across the field in four bands. */
+function grid(cols: number, rows: number): Cell[] {
+  const cells: Cell[] = [];
+  for (let r = 0; r < rows; r++)
+    for (let c = 0; c < cols; c++) {
+      const swirl = Math.sin(c * 0.33) + Math.cos(r * 0.5 + c * 0.12);
+      const weight = 0.16 + 0.3 * (0.5 + 0.5 * Math.sin(c * 0.21 - r * 0.37));
+      cells.push({
+        x: (c + 0.5) / cols,
+        y: (r + 0.5) / rows,
+        turn: ((Math.round(swirl * 1.5) % 4) + 4) % 4,
+        dark: weight,
+        light: weight,
+      });
+    }
+  return cells;
+}
+
+type State = "idle" | "sending" | "sent" | "failed";
 
 const Contact = () => {
-  const containerRef = useRef<HTMLElement>(null);
-  const titleRef = useRef<HTMLHeadingElement>(null);
-  const formRef = useRef<HTMLFormElement>(null);
+  const root = useRef<HTMLElement>(null);
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const field = useRef<StrokeField>();
+  const [state, setState] = useState<State>("idle");
+  const [from, setFrom] = useState("");
+  const [copied, setCopied] = useState(false);
+  const { resolvedTheme } = useTheme();
 
-  useGSAP(() => {
-    Splitting({ target: titleRef.current, by: "chars" });
-    const chars = titleRef.current?.querySelectorAll(".char");
+  useEffect(() => {
+    const el = canvas.current!;
+    const cell = innerWidth < 700 ? 24 : 30;
+    const cols = Math.max(8, Math.round(el.clientWidth / cell));
+    const rows = Math.max(4, Math.round(el.clientHeight / cell));
+    const f = new StrokeField(el, grid(cols, rows), {
+      pitch: 1 / cols,
+      reach: innerWidth < 700 ? 110 : 190,
+      origin: [0, 0.5],
+      still: prefersStill(),
+    });
+    field.current = f;
+    const move = (e: PointerEvent) => {
+      const r = el.getBoundingClientRect();
+      f.point(e.clientX - r.left, e.clientY - r.top);
+    };
+    const out = () => f.release();
+    const host = root.current!;
+    host.addEventListener("pointermove", move);
+    host.addEventListener("pointerleave", out);
+    host.addEventListener("pointercancel", out);
+    return () => {
+      f.destroy();
+      host.removeEventListener("pointermove", move);
+      host.removeEventListener("pointerleave", out);
+      host.removeEventListener("pointercancel", out);
+    };
+  }, []);
 
-    // Title reveal
-    if (chars) {
-        gsap.from(chars, {
-            yPercent: 120,
-            opacity: 0,
-            duration: 1,
-            stagger: 0.02,
-            ease: "expo.out",
-            scrollTrigger: {
-                trigger: containerRef.current,
-                start: "top 75%",
-            }
-        });
+  useEffect(() => {
+    requestAnimationFrame(() => field.current?.readInks());
+  }, [resolvedTheme]);
+
+  const ripple = (el: HTMLElement, power: number) => {
+    const c = canvas.current!.getBoundingClientRect();
+    const r = el.getBoundingClientRect();
+    field.current?.wave((r.left + r.width / 2 - c.left) / c.width, (r.top + r.height / 2 - c.top) / c.height, power);
+  };
+
+  const submit = async (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const form = e.currentTarget;
+    const data = new FormData(form);
+    setState("sending");
+    try {
+      const res = await fetch(formEndpoint, { method: "POST", body: data, headers: { Accept: "application/json" } });
+      if (!res.ok) throw new Error(String(res.status));
+      setFrom(String(data.get("email")));
+      setState("sent");
+      form.reset();
+      ripple(form, 2.4);
+    } catch {
+      setState("failed");
     }
+  };
 
-    // Form slide up
-    gsap.from(formRef.current, {
-        y: 60,
-        opacity: 0,
-        duration: 1,
-        ease: "power3.out",
-        scrollTrigger: {
-            trigger: containerRef.current,
-            start: "top 60%",
-        }
-    });
-
-    // Socials stagger
-    gsap.from(".social-link", {
-        y: 20,
-        opacity: 0,
-        duration: 0.6,
-        stagger: 0.1,
-        ease: "power2.out",
-        scrollTrigger: {
-            trigger: containerRef.current,
-            start: "top 60%",
-        }
-    });
-
-  }, { scope: containerRef });
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(email);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      location.href = `mailto:${email}`;
+    }
+  };
 
   return (
-    <section id="contact" ref={containerRef} className="min-h-screen bg-background relative z-10 flex items-center pt-24 pb-12">
-      <div className="container px-6 mx-auto">
-        <div className="grid lg:grid-cols-2 gap-16 items-start">
-            
-            {/* Left Content */}
-            <div>
-                <h2 className="font-display font-extrabold uppercase leading-[0.85] tracking-tighter text-[clamp(3rem,8vw,8rem)] text-foreground mb-8">
-                    <div className="text-reveal">
-                        <span ref={titleRef} className="block">LET'S WORK</span>
-                    </div>
-                    <div className="text-reveal text-accent ml-2 md:ml-8">
-                        <span className="block">TOGETHER</span>
-                    </div>
-                </h2>
-
-                <p className="text-xl md:text-2xl text-muted-foreground mb-16 max-w-md">
-                    Have a project in mind or want to discuss security? Drop me a message.
-                </p>
-
-                <div className="space-y-6">
-                    <div>
-                        <p className="text-xs font-mono font-bold uppercase tracking-widest text-muted-foreground mb-2">Email</p>
-                        <a href="mailto:robertthomaskariankal@gmail.com" className="text-xl md:text-2xl font-bold text-foreground hover:text-accent transition-colors magnetic" data-magnetic-text="Email">
-                            robertthomaskariankal@gmail.com
-                        </a>
-                    </div>
-                    <div>
-                        <p className="text-xs font-mono font-bold uppercase tracking-widest text-muted-foreground mb-2">Location</p>
-                        <p className="text-xl font-bold text-foreground">
-                            Pala, Kerala, India
-                        </p>
-                    </div>
-                    
-                    <div className="pt-8 flex gap-6">
-                        <a href="https://github.com/RobertThomasKariankal" target="_blank" rel="noopener noreferrer" className="social-link magnetic p-3 bg-secondary rounded-full hover:bg-accent hover:text-background transition-colors" data-magnetic-text="GitHub">
-                            <Github className="w-5 h-5" />
-                        </a>
-                        <a href="https://linkedin.com/in/robertthomaskariankal" target="_blank" rel="noopener noreferrer" className="social-link magnetic p-3 bg-secondary rounded-full hover:bg-accent hover:text-background transition-colors" data-magnetic-text="LinkedIn">
-                            <Linkedin className="w-5 h-5" />
-                        </a>
-                        <a href="mailto:robertthomaskariankal@gmail.com" className="social-link magnetic p-3 bg-secondary rounded-full hover:bg-accent hover:text-background transition-colors" data-magnetic-text="Email">
-                            <Mail className="w-5 h-5" />
-                        </a>
-                    </div>
-                </div>
-            </div>
-
-            {/* Right Content - Form */}
-            <div className="relative">
-                {/* Background decorative element */}
-                <div className="absolute inset-0 bg-accent/5 rounded-3xl -rotate-3 scale-[1.02] -z-10"></div>
-                
-                <form ref={formRef} action="https://formspree.io/f/mqkopwvd" method="POST" className="card-surface p-8 md:p-12 relative z-0">
-                    <div className="space-y-8">
-                        <div>
-                            <label htmlFor="name" className="form-label">01. What's your name?</label>
-                            <input type="text" id="name" name="name" required placeholder="John Doe *" className="form-input" />
-                        </div>
-                        
-                        <div>
-                            <label htmlFor="email" className="form-label">02. What's your email?</label>
-                            <input type="email" id="email" name="email" required placeholder="john@example.com *" className="form-input" />
-                        </div>
-                        
-                        <div>
-                            <label htmlFor="message" className="form-label">03. How can I help?</label>
-                            <textarea id="message" name="message" required placeholder="Tell me about your project... *" rows={4} className="form-input resize-none"></textarea>
-                        </div>
-                        
-                        <button type="submit" className="btn-primary w-full magnetic" data-magnetic-text="Send">
-                            Send Message <ArrowRight className="w-4 h-4" />
-                        </button>
-                    </div>
-                </form>
-            </div>
-
+    <section ref={root} id="contact" className="contact" aria-labelledby="contact-title">
+      <canvas ref={canvas} className="contact-field" aria-hidden="true" />
+      <div className="wrap">
+        <h2 id="contact-title" className="contact-title" aria-label="Write to me">
+          <StretchText text="Write to me" />
+        </h2>
+        <div className="contact-grid">
+          <div className="contact-ways">
+            <p>Internships, junior roles or a question about any of these projects are all welcome.</p>
+            <p className="contact-email">
+              <a href={`mailto:${email}`}>{email}</a>
+              <button type="button" onClick={copy}>
+                {copied ? "Copied" : "Copy address"}
+              </button>
+            </p>
+            <ul>
+              <li>
+                <a className="link" href={linkedin} target="_blank" rel="noopener noreferrer">
+                  LinkedIn
+                </a>
+              </li>
+              <li>
+                <a className="link" href={github} target="_blank" rel="noopener noreferrer">
+                  GitHub
+                </a>
+              </li>
+              <li>
+                <a className="link" href={cv} download>
+                  Download CV
+                </a>
+              </li>
+            </ul>
+          </div>
+          <form className="contact-form" onSubmit={submit} onInput={(e) => ripple(e.target as HTMLElement, 0.35)}>
+            <label>
+              Your name
+              <input name="name" required autoComplete="name" />
+            </label>
+            <label>
+              Your email
+              <input name="email" type="email" required autoComplete="email" inputMode="email" />
+            </label>
+            <label>
+              Message
+              <textarea name="message" required rows={4} />
+            </label>
+            <button type="submit" className="button" disabled={state === "sending"}>
+              {state === "sending" ? "Sending" : "Send message"}
+            </button>
+            <p className="contact-status" role="status">
+              {state === "sent" && `Message sent. I'll reply to ${from}.`}
+              {state === "failed" && `That didn't send. Check your connection and try again, or email ${email}.`}
+            </p>
+          </form>
         </div>
       </div>
     </section>
