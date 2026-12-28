@@ -1,4 +1,5 @@
 import { type FormEvent, useEffect, useRef, useState } from "react";
+import { emit } from "@/gl/bus";
 import { prefersStill } from "@/lib/motion";
 import { canEncrypt, Ratchet, toBase64 } from "@/lib/ratchet";
 import { useSeen } from "@/lib/use-seen";
@@ -51,6 +52,7 @@ const RelayDemo = () => {
     joined.set(iv);
     joined.set(data, iv.length);
     const id = ratchet.current.count;
+    emit("relay");
     setSent((s) => [...s.slice(-2), { id, text, cipher: toBase64(joined) }]);
   };
 
@@ -115,8 +117,8 @@ const RelayDemo = () => {
           ))}
         </svg>
         <p>
-          <strong>Key {count || 1}.</strong> The wheel moves on after every message, so each one gets its own key. This is
-          real AES-256-GCM running in your browser. The Kyber step is left out here, so the first key is random.
+          <strong>Key {count || 1}.</strong> The wheel turns after every message, so each one gets its own key. This is real
+          AES-256-GCM running in your browser. The Kyber step is left out here, so the first key is random.
         </p>
       </div>
     </div>

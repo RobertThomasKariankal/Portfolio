@@ -2,8 +2,9 @@ import { webcrypto } from "node:crypto";
 import { beforeAll, describe, expect, it } from "vitest";
 import { type Bit, photonAngle, runBB84 } from "@/lib/bb84";
 import { check, likeness } from "@/lib/comments";
+import { rosette } from "@/lib/guilloche";
 import { Ratchet } from "@/lib/ratchet";
-import { certificates, experience, otherWork, skillFilters, skills } from "@/content";
+import { certificates, experience, otherWork, projects, skills, wires } from "@/content";
 
 beforeAll(() => {
   Object.defineProperty(globalThis, "crypto", { value: webcrypto, configurable: true });
@@ -61,10 +62,18 @@ describe("comment checks", () => {
   });
 });
 
+describe("certificate patterns", () => {
+  it("draws the same pattern for a name every time, and a different one for another", () => {
+    expect(rosette("a")).toEqual(rosette("a"));
+    expect(rosette("a")).not.toEqual(rosette("b"));
+    expect(rosette("a").join("")).not.toContain("NaN");
+  });
+});
+
 describe("content", () => {
   it("has a skill for every filter and no placeholder links", () => {
-    for (const f of skillFilters) expect(skills.some((s) => s.used.includes(f.id))).toBe(true);
-    const links = [...otherWork.map((o) => o.href), ...certificates.flatMap((c) => c.href ?? [])];
+    for (const f of wires) expect(skills.some((s) => s.used.includes(f.id))).toBe(true);
+    const links = [...otherWork.map((o) => o.href), ...Object.values(projects).map((p) => p.href), ...certificates.flatMap((c) => c.href ?? [])];
     for (const l of links) expect(l).toMatch(/^https:\/\/(github|www\.linkedin)\.com\/.+/);
     expect(experience.length).toBeGreaterThan(0);
   });

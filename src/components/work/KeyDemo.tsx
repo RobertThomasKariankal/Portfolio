@@ -1,5 +1,6 @@
 import { useRef, useState } from "react";
 import { type Bit, photonAngle, type Photon, type Run, runBB84 } from "@/lib/bb84";
+import { emit } from "@/gl/bus";
 import { gsap, prefersStill } from "@/lib/motion";
 import { useSeen } from "@/lib/use-seen";
 
@@ -42,6 +43,8 @@ const KeyDemo = () => {
   const send = (withEve: boolean) => {
     tl.current?.kill();
     setEve(withEve);
+    emit("eve", withEve);
+    emit("photons");
     setRun(runBB84(COUNT, withEve));
     if (prefersStill()) return setDone(true);
     setDone(false);

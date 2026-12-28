@@ -1,77 +1,13 @@
-import { type FormEvent, useEffect, useRef, useState } from "react";
-import { useTheme } from "next-themes";
+import { type FormEvent, useState } from "react";
 import { cv, email, formEndpoint, github, linkedin } from "@/content";
-import { prefersStill } from "@/lib/motion";
-import { type Cell, StrokeField } from "@/lib/strokes";
-import StretchText from "./StretchText";
-
-/** A loose grid of strokes. The angle drifts across the field in four bands. */
-function grid(cols: number, rows: number): Cell[] {
-  const cells: Cell[] = [];
-  for (let r = 0; r < rows; r++)
-    for (let c = 0; c < cols; c++) {
-      const swirl = Math.sin(c * 0.33) + Math.cos(r * 0.5 + c * 0.12);
-      const weight = 0.16 + 0.3 * (0.5 + 0.5 * Math.sin(c * 0.21 - r * 0.37));
-      cells.push({
-        x: (c + 0.5) / cols,
-        y: (r + 0.5) / rows,
-        turn: ((Math.round(swirl * 1.5) % 4) + 4) % 4,
-        dark: weight,
-        light: weight,
-      });
-    }
-  return cells;
-}
+import Slot from "./Slot";
 
 type State = "idle" | "sending" | "sent" | "failed";
 
 const Contact = () => {
-  const root = useRef<HTMLElement>(null);
-  const canvas = useRef<HTMLCanvasElement>(null);
-  const field = useRef<StrokeField>();
   const [state, setState] = useState<State>("idle");
   const [from, setFrom] = useState("");
   const [copied, setCopied] = useState(false);
-  const { resolvedTheme } = useTheme();
-
-  useEffect(() => {
-    const el = canvas.current!;
-    const cell = innerWidth < 700 ? 24 : 30;
-    const cols = Math.max(8, Math.round(el.clientWidth / cell));
-    const rows = Math.max(4, Math.round(el.clientHeight / cell));
-    const f = new StrokeField(el, grid(cols, rows), {
-      pitch: 1 / cols,
-      reach: innerWidth < 700 ? 110 : 190,
-      origin: [0, 0.5],
-      still: prefersStill(),
-    });
-    field.current = f;
-    const move = (e: PointerEvent) => {
-      const r = el.getBoundingClientRect();
-      f.point(e.clientX - r.left, e.clientY - r.top);
-    };
-    const out = () => f.release();
-    const host = root.current!;
-    host.addEventListener("pointermove", move);
-    host.addEventListener("pointerleave", out);
-    host.addEventListener("pointercancel", out);
-    return () => {
-      f.destroy();
-      host.removeEventListener("pointermove", move);
-      host.removeEventListener("pointerleave", out);
-      host.removeEventListener("pointercancel", out);
-    };
-  }, []);
-
-  useEffect(() => {
-    requestAnimationFrame(() => field.current?.readInks());
-  }, [resolvedTheme]);
-
-  const ripple = (el: HTMLElement, power: number) => {
-    const c = canvas.current!.getBoundingClientRect();
-    const r = el.getBoundingClientRect();
-    field.current?.wave((r.left + r.width / 2 - c.left) / c.width, (r.top + r.height / 2 - c.top) / c.height, power);
-  };
 
   const submit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -84,7 +20,6 @@ const Contact = () => {
       setFrom(String(data.get("email")));
       setState("sent");
       form.reset();
-      ripple(form, 2.4);
     } catch {
       setState("failed");
     }
@@ -101,22 +36,22 @@ const Contact = () => {
   };
 
   return (
-    <section ref={root} id="contact" className="contact" aria-labelledby="contact-title">
-      <canvas ref={canvas} className="contact-field" aria-hidden="true" />
+    <section id="contact" className="contact" aria-labelledby="contact-title">
       <div className="wrap">
-        <h2 id="contact-title" className="contact-title" aria-label="Write to me">
-          <StretchText text="Write to me" />
+        <h2 id="contact-title" className="flat-hello">
+          Say hello
         </h2>
+        <Slot name="hello" />
         <div className="contact-grid">
-          <div className="contact-ways">
-            <p>Internships, junior roles or a question about any of these projects are all welcome.</p>
+          <div>
+            <p className="contact-line">Internships, junior roles, or a question about anything here.</p>
             <p className="contact-email">
               <a href={`mailto:${email}`}>{email}</a>
-              <button type="button" onClick={copy}>
+              <button type="button" className="link" onClick={copy}>
                 {copied ? "Copied" : "Copy address"}
               </button>
             </p>
-            <ul>
+            <ul className="contact-links">
               <li>
                 <a className="link" href={linkedin} target="_blank" rel="noopener noreferrer">
                   LinkedIn
@@ -134,7 +69,7 @@ const Contact = () => {
               </li>
             </ul>
           </div>
-          <form className="contact-form" onSubmit={submit} onInput={(e) => ripple(e.target as HTMLElement, 0.35)}>
+          <form className="console contact-form" onSubmit={submit}>
             <label>
               Your name
               <input name="name" required autoComplete="name" />

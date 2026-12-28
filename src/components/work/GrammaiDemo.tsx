@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { emit } from "@/gl/bus";
 import { gsap, prefersStill } from "@/lib/motion";
 import { useSeen } from "@/lib/use-seen";
 
@@ -25,6 +26,7 @@ const GrammaiDemo = () => {
     const q = gsap.utils.selector(root.current);
     const words = q(".gr-word");
     const speak = words.length * 0.24;
+    emit("speak", speak);
     const t = (tl.current = gsap.timeline());
     t.set(q(".gr-fix"), { width: 0, opacity: 0 })
       .set(q(".gr-strike"), { scaleX: 0 })
@@ -79,7 +81,7 @@ const GrammaiDemo = () => {
           ),
         )}
       </p>
-      <div className="aegis-foot">
+      <div className="demo-foot">
         <button type="button" className="button" onClick={() => setAt((at + 1) % sentences.length)}>
           Next sentence
         </button>

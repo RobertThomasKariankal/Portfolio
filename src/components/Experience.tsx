@@ -1,55 +1,54 @@
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import { experience } from "@/content";
-import { gsap, prefersStill, useGSAP } from "@/lib/motion";
+import { ScrollTrigger, useGSAP } from "@/lib/motion";
+import Align from "./Align";
+
+const Wheel = ({ digit }: { digit: number }) => (
+  <span className="wheel">
+    <span style={{ transform: `translateY(${digit * -10}%)` }}>
+      {Array.from({ length: 10 }, (_, i) => (
+        <i key={i}>{i}</i>
+      ))}
+    </span>
+  </span>
+);
 
 const Experience = () => {
   const root = useRef<HTMLElement>(null);
+  const [at, setAt] = useState(0);
 
-  // A line runs down the list. Each stroke is loose until the line reaches it.
   useGSAP(
     () => {
-      if (prefersStill()) return;
-      gsap.fromTo(
-        ".path-line",
-        { scaleY: 0 },
-        { scaleY: 1, ease: "none", scrollTrigger: { trigger: ".path", start: "top 65%", end: "bottom 65%", scrub: true } },
+      root.current!.querySelectorAll<HTMLElement>(".job").forEach((el, i) =>
+        ScrollTrigger.create({ trigger: el, start: "top 55%", end: "bottom 55%", onToggle: (s) => s.isActive && setAt(i) }),
       );
-      gsap.utils.toArray<HTMLElement>(".path li").forEach((li, i) => {
-        const stroke = li.querySelector(".path-stroke");
-        gsap.fromTo(
-          stroke,
-          { rotate: (i % 2 ? -1 : 1) * 135, scaleX: 0.45 },
-          {
-            rotate: 0,
-            scaleX: 1,
-            duration: 0.9,
-            ease: "elastic.out(1, 0.45)",
-            scrollTrigger: { trigger: li, start: "top 65%", toggleActions: "play none none reverse" },
-          },
-        );
-      });
     },
     { scope: root },
   );
 
+  const year = String(experience[at].year);
+
   return (
     <section ref={root} id="experience" className="experience" aria-labelledby="experience-title">
       <div className="wrap">
-        <h2 id="experience-title">Experience and study</h2>
-        <div className="path">
-          <span className="path-line" aria-hidden="true" />
+        <Align as="h2" id="experience-title" className="title">
+          Experience and study
+        </Align>
+        <div className="years">
+          <div className="year" aria-hidden="true">
+            {[...year].map((d, i) => (
+              <Wheel key={i} digit={Number(d)} />
+            ))}
+          </div>
           <ol>
-          {experience.map((e) => (
-            <li key={e.what}>
-              <i className="path-stroke" aria-hidden="true" />
-              <p className="path-when">{e.when}</p>
-              <div>
+            {experience.map((e, i) => (
+              <li key={e.what} className="job" data-on={i === at || undefined}>
+                <p className="job-when">{e.when}</p>
                 <h3>{e.what}</h3>
-                <p className="path-where">{e.where}</p>
+                <p className="job-where">{e.where}</p>
                 <p>{e.detail}</p>
-              </div>
-            </li>
-          ))}
+              </li>
+            ))}
           </ol>
         </div>
       </div>

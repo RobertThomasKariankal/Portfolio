@@ -1,5 +1,6 @@
 import { useMemo, useRef, useState } from "react";
 import { check, type Verdict } from "@/lib/comments";
+import { emit } from "@/gl/bus";
 import { gsap, prefersStill } from "@/lib/motion";
 import { useSeen } from "@/lib/use-seen";
 
@@ -30,6 +31,7 @@ const AegisDemo = () => {
     tween.current?.kill();
     if (prefersStill()) return setSeen(comments.length);
     setSeen(0);
+    emit("scan");
     const line = root.current!.querySelector<HTMLElement>(".aegis-line")!;
     const list = root.current!.querySelector<HTMLElement>(".aegis-list")!;
     const rows = Array.from(list.querySelectorAll<HTMLElement>("li"));
@@ -71,7 +73,7 @@ const AegisDemo = () => {
         </ul>
         <div className="aegis-line" aria-hidden="true" />
       </div>
-      <div className="aegis-foot">
+      <div className="demo-foot">
         <button type="button" className="button" onClick={scan}>
           Scan again
         </button>
